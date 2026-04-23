@@ -14,7 +14,7 @@ Este arquivo é lido automaticamente pelo Claude Code sempre que ele abrir o rep
 
 ## 2. Quem é o mantenedor
 
-Gero — cientista/engenheiro de dados, mora em Brasília, milita na esquerda, anda de bike todo dia. Experiente em Python, pandas, ETL. Novo em: GeoPandas aplicado a mobilidade, Streamlit em produção, Claude API estruturada.
+Cientista/engenheiro de dados, mora em Brasília, milita na esquerda, anda de bike todo dia. Experiente em Python, pandas, ETL. Novo em: GeoPandas aplicado a mobilidade, Streamlit em produção, Claude API estruturada.
 
 **Implicações pro Claude Code:**
 - Não precisa explicar Python básico. Pode explicar convenções de GeoPandas/PostGIS quando elas fugirem do óbvio.
@@ -40,7 +40,7 @@ Gero — cientista/engenheiro de dados, mora em Brasília, milita na esquerda, a
 - **Paths:** sempre `pathlib.Path`, nunca strings. Constantes de path centralizadas em `src/cidade_aberta/paths.py`.
 - **Config:** `pydantic-settings` pra variáveis de ambiente.
 
-## 5. Workflow com o Gero
+## 5. Workflow com o mantenedor
 
 - **Sempre proponha antes de refatorar.** Esse projeto é uma escada — começar simples, escalar depois. Não abstraia cedo.
 - **Pergunte antes de adicionar dependências.** Stack é enxuta de propósito. Se precisa de uma lib nova, justifique em 2 linhas.
