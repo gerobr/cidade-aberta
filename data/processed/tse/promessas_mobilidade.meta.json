@@ -1,0 +1,22 @@
+{
+  "data_extracao": "2026-04-26",
+  "metodo": "revisao_humana_assistida_por_ia",
+  "modelo": "claude-sonnet-4-6 (sessao interativa)",
+  "candidatos": ["Ibaneis Rocha", "Leandro Grass"],
+  "total_promessas": {
+    "Ibaneis Rocha": 21,
+    "Leandro Grass": 7
+  },
+  "fontes_pdf": {
+    "Ibaneis Rocha": "DF/2022DF70001651044.pdf (72 pag.)",
+    "Leandro Grass": "DF/2022DF70001597108.pdf (22 pag.)"
+  },
+  "fonte_zip": "https://cdn.tse.jus.br/estatistica/sead/odsele/proposta_governo/proposta_governo_2022_DF.zip",
+  "status": "REQUER_REVISAO_HUMANA",
+  "aviso": "Promessas extraídas por IA com revisão humana. Não publicar números sem validar contra os PDFs originais.",
+  "notas": [
+    "Ibaneis cita 200 km como rede EXISTENTE de ciclovias, não como meta. Novas ciclovias são 3 trechos sem km definido.",
+    "Leandro Grass tem plano menos detalhado em metas quantitativas — foco em modelo de gestão e tarifa.",
+    "Valores de investimento não aparecem no texto dos PDFs disponíveis."
+  ]
+}

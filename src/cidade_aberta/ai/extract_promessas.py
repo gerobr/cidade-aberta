@@ -3,8 +3,8 @@
 Usage:
     uv run python -m cidade_aberta.ai.extract_promessas
 
-Output: data/interim/tse/promessas_mobilidade.json
-        data/interim/tse/promessas_mobilidade.meta.json
+Output: data/processed/tse/promessas_mobilidade.json
+        data/processed/tse/promessas_mobilidade.meta.json
 """
 
 import json
@@ -13,9 +13,9 @@ from datetime import UTC, datetime
 import anthropic
 
 from cidade_aberta.ingest.tse_planos_gov import fetch, parse
-from cidade_aberta.paths import DATA_INTERIM
+from cidade_aberta.paths import DATA_PROCESSED
 
-_OUTPUT_DIR = DATA_INTERIM / "tse"
+_OUTPUT_DIR = DATA_PROCESSED / "tse"
 _OUTPUT_PATH = _OUTPUT_DIR / "promessas_mobilidade.json"
 _META_PATH = _OUTPUT_DIR / "promessas_mobilidade.meta.json"
 

@@ -1,0 +1,202 @@
+{
+  "Ibaneis Rocha": [
+    {
+      "tema": "transporte público",
+      "descricao": "Elevar participação do transporte público nas viagens motorizadas de 42% para 50% em 2025 e 60% em 2030, com restrição ao uso do automóvel",
+      "meta_quantitativa": "50% em 2025, 60% em 2030",
+      "prazo": "2025/2030",
+      "trecho_original": "O objetivo para o próximo governo é elevar esse número para 50% em 2025 e 60% em 2030, através de medidas de estímulo ao transporte público e restrição ao uso do automóvel."
+    },
+    {
+      "tema": "planejamento",
+      "descricao": "Contratar execução de nova versão do PDTU — Plano Diretor de Transporte e Mobilidade Urbana",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Contratar a execução de nova versão do PDTU Plano Diretor de Transporte e Mobilidade Urbana."
+    },
+    {
+      "tema": "metrô",
+      "descricao": "Modernizar Linha 1 do Metrô (Plano Piloto–Guará–Águas Claras–Taguatinga)",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Modernizar a Linha 1 do Metrô - Plano Piloto-Guará-Águas Claras-Taguatinga."
+    },
+    {
+      "tema": "metrô",
+      "descricao": "Implantar Linha 2 do Metrô ligando Gama, Santa Maria, Riacho Fundo, Recanto das Emas, Núcleo Bandeirante, Candangolândia, Cruzeiro à Rodoviária do Plano Piloto e Esplanada dos Ministérios",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Implantar a Linha 2 do Metrô Sistema metroviário ligando Gama, Santa Maria, Riacho Fundo, Recanto das Emas, Núcleo Bandeirante, Candangolândia, Cruzeiro, à Rodoviária do Plano Piloto e Esplanada dos Ministérios."
+    },
+    {
+      "tema": "metrô",
+      "descricao": "Concluir expansão Samambaia Norte com mais 2 estações",
+      "meta_quantitativa": "2 estações",
+      "prazo": "2023-2026",
+      "trecho_original": "Concluir a expansão Samambaia Norte, com mais 2 estações."
+    },
+    {
+      "tema": "metrô",
+      "descricao": "Implantar expansão Ceilândia com mais 3 estações",
+      "meta_quantitativa": "3 estações",
+      "prazo": "2023-2026",
+      "trecho_original": "Implantar a expansão Ceilândia, com mais 3 estações."
+    },
+    {
+      "tema": "metrô",
+      "descricao": "Implantar novo sistema de sinalização com trens a cada 2 minutos",
+      "meta_quantitativa": "intervalo de 2 minutos",
+      "prazo": "2023-2026",
+      "trecho_original": "Implantar novo sistema de sinalização com trens a cada 2 minutos."
+    },
+    {
+      "tema": "metrô",
+      "descricao": "Iniciar implantação do Metrô na Asa Norte, da Rodoviária até o HRAN, estudando viabilidade até o Noroeste",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Iniciar a implantação do Metrô no início da Asa Norte, da Rodoviária até o HRAN e estudar sua viabilidade até o final o Noroeste."
+    },
+    {
+      "tema": "metrô",
+      "descricao": "Concluir construção das estações 104 Sul e Onoyama",
+      "meta_quantitativa": "2 estações",
+      "prazo": "2023-2026",
+      "trecho_original": "Concluir a execução das estações 104 Sul e Onoyama."
+    },
+    {
+      "tema": "VLT",
+      "descricao": "Implantar sistema de VLT ligando o Aeroporto à Asa Sul, Asa Norte e Setor Noroeste",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Implantar sistema de VLT ligando o Aeroporto a Asa Sul, Asa Norte e Setor Noroeste."
+    },
+    {
+      "tema": "BRT",
+      "descricao": "Concluir implantação do BRT Eixo Oeste ligando Pôr do Sol, Sol Nascente, Ceilândia, Taguatinga, Águas Claras, SIG, Sudoeste, Buriti e Rodoviária do Plano Piloto",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Concluir a implantação de moderno sistema de ônibus com prioridade de circulação chamado BRT no Eixo Oeste, ligando Pôr do Sol, Sol Nascente, Ceilândia, Taguatinga, Águas Claras, SIG, Sudoeste, Buriti, Rodoviária do Plano Piloto."
+    },
+    {
+      "tema": "ônibus",
+      "descricao": "Aumentar frota de ônibus com corredores exclusivos para o transporte",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Aumentar a frota de ônibus colocada à disposição da população, com corredores exclusivos para o transporte."
+    },
+    {
+      "tema": "ônibus",
+      "descricao": "Construir novos terminais rodoviários em Cidade Estrutural, Arapoanga, Arniqueira, Vicente Pires, Sobradinho e Candangolândia",
+      "meta_quantitativa": "6 novos terminais",
+      "prazo": "2023-2026",
+      "trecho_original": "Construir terminais rodoviários na Cidade Estrutural, Arapoanga, Arniqueira, Vicente Pires, Sobradinho e Candangolândia."
+    },
+    {
+      "tema": "integração modal",
+      "descricao": "Construir terminais de integração Metrô/VLT/BRT/Ônibus em TAN/Asa Norte, Furnas/Samambaia, Planaltina e Samambaia/Recanto/Riacho Fundo",
+      "meta_quantitativa": "4 terminais",
+      "prazo": "2023-2026",
+      "trecho_original": "Construir terminais de integração Metrô/VLT/BRT/Ônibus TAN/Terminal Asa Norte, Furnas/Samambaia, Planaltina, Samambaia/Recanto/ Riacho Fundo."
+    },
+    {
+      "tema": "integração modal",
+      "descricao": "Aprimorar bilhetagem com integração multimodal e recarga por internet e aplicativos",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Aprimorar o sistema de bilhetagem, ampliando a integração dos sistemas entre os diversos modos de transporte e facilitando a recarga dos cartões pelo usuário via internet e em aplicativos de celular."
+    },
+    {
+      "tema": "integração modal",
+      "descricao": "Implantar bolsões de estacionamento gratuitos nas estações de Metrô e BRT",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Implantar bolsões de estacionamento, gratuitos, nas estações do Metrô e dos BRTs."
+    },
+    {
+      "tema": "ciclovia",
+      "descricao": "Implantar ciclovias como complemento ao transporte público e como ciclovias alimentadoras de todos os sistemas estruturais",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Implantar ciclovias, não apenas para atletas e lazer, mas como complemento ao transporte público. Implantar ciclovias alimentadoras de todos os sistemas estruturais de transporte público."
+    },
+    {
+      "tema": "ciclovia",
+      "descricao": "Ampliar a rede de ciclovias com novos trechos: EPIA (Balão do Torto ao Catetinho), Lago Sul e Lago Norte (substituindo ciclofaixas). A rede existente é de 200 km.",
+      "meta_quantitativa": "3 novos trechos (km não especificado)",
+      "prazo": "2023-2026",
+      "trecho_original": "Aumentar a rede de ciclovias, atualmente existem 200 km: - Ciclovia EPIA - do Balão do Torto até o Catetinho. - Ciclovia Lago Sul - em substituição à ciclo faixa. - Ciclovia Lago Norte - em substituição à ciclo faixa."
+    },
+    {
+      "tema": "bicicleta compartilhada",
+      "descricao": "Ampliar o sistema de bicicletas compartilhadas em todo o DF, integrado ao transporte público",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Ampliar o sistema de bicicletas compartilhadas em todo o Distrito Federal, associado aos sistemas de transporte público, possibilitando ampla integração intermodal com as bicicletas."
+    },
+    {
+      "tema": "bicicletário",
+      "descricao": "Identificar polos e implantar bicicletários gratuitos nas estações; paraciclos e bicicletários em escolas, hospitais e equipamentos culturais",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Identificar principais polos para implantação de bicicletários gratuitos, vinculados às estações. Implantar paraciclos e bicicletários em equipamentos públicos, como escolas, hospitais e equipamentos de cultura e lazer."
+    },
+    {
+      "tema": "pedestre",
+      "descricao": "Construir passarelas de pedestres nas principais vias do sistema rodoviário do DF",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Construir passarelas de pedestres nas principais vias do Sistema Rodoviário do Distrito Federal."
+    }
+  ],
+  "Leandro Grass": [
+    {
+      "tema": "gestão do transporte",
+      "descricao": "Implantar novo modelo de gestão pública e operação do transporte para que o DF e cidades vizinhas tenham sistema eficiente, transparente e com redução de emissões de carbono",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Implantar novo modelo de gestão pública e operação do transporte para que o DF e as cidades vizinhas tenham um sistema eficiente e transparente e com redução da emissão de carbono."
+    },
+    {
+      "tema": "tarifa",
+      "descricao": "Reduzir progressivamente os preços das passagens rumo à tarifa zero",
+      "meta_quantitativa": "tarifa zero (progressivo)",
+      "prazo": "2023-2026",
+      "trecho_original": "os preços das passagens possam diminuir progressivamente, rumo à tarifa zero."
+    },
+    {
+      "tema": "tarifa",
+      "descricao": "Criar imediatamente o Bilhete Ir e Vir: viagens múltiplas e ilimitadas nos ônibus e no metrô sem acréscimo de valor para passageiros habituais, viável financeiramente e por etapas",
+      "meta_quantitativa": null,
+      "prazo": "imediato (início do governo)",
+      "trecho_original": "Criar imediatamente o Bilhete Ir e Vir, com viagens múltiplas e sem limite nos ônibus e no metrô, sem acréscimo de valor para passageiros habituais, viável financeiramente, começando imediatamente e avançando por etapas."
+    },
+    {
+      "tema": "tarifa",
+      "descricao": "Usar a expansão gradual das Linhas Tarifa Zero como estratégia de descentralização urbana e econômica no DF",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "Usaremos a expansão gradual das Linhas Tarifa Zero como estratégia para a descentralização urbana e econômica no DF."
+    },
+    {
+      "tema": "mobilidade ativa",
+      "descricao": "Fortalecer a mobilidade ativa (pedestres e ciclistas) articulada com modais de média e alta capacidade (ônibus, BRT, VLT e metrô)",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "fortalecendo a mobilidade ativa (pedestres e ciclistas) em articulação com modais de transportes de média e alta capacidade (ônibus, BRT, VLT e metrô)."
+    },
+    {
+      "tema": "ciclovia",
+      "descricao": "Desenvolver a cidade ao longo de eixos de mobilidade com calçadas largas de pedestres e ciclovias integradas aos corredores de transporte público",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "a cidade se desenvolva ao longo dos eixos de mobilidade, linhas de metrô e corredores de transporte público, criando bairros vibrantes que abrigam empresas, residências para diferentes faixas de renda com áreas verdes, largas calçadas de pedestres e ciclovias."
+    },
+    {
+      "tema": "descarbonização",
+      "descricao": "Implantar transportes sustentáveis com efetiva redução de emissões de carbono equivalente (CO2e) e estimular mobilidade ativa",
+      "meta_quantitativa": null,
+      "prazo": "2023-2026",
+      "trecho_original": "implantar transportes e negócios sustentáveis com efetiva redução de emissões de carbono equivalente (CO2e), reduzindo a poluição e estimulando e integrando as estratégias de mobilidade ativa."
+    }
+  ]
+}
