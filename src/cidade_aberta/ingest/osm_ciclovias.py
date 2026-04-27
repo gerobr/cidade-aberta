@@ -11,7 +11,12 @@ from shapely.geometry import LineString
 
 from cidade_aberta.paths import DATA_RAW
 
-_OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+# Primary + fallback mirrors tried in order
+_OVERPASS_URLS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+]
 _OVERPASS_QUERY = """
 [out:json][timeout:55];
 area["name"="Distrito Federal"]["admin_level"="4"]->.df;
@@ -54,13 +59,24 @@ def fetch(force: bool = False) -> Path:
     if _JSON_PATH.exists() and not force:
         return _JSON_PATH
 
-    resp = requests.post(_OVERPASS_URL, data={"data": _OVERPASS_QUERY}, timeout=90)
-    resp.raise_for_status()
+    last_exc: Exception = RuntimeError("No Overpass mirrors available")
+    used_url = _OVERPASS_URLS[0]
+    for url in _OVERPASS_URLS:
+        try:
+            resp = requests.post(url, data={"data": _OVERPASS_QUERY}, timeout=90)
+            resp.raise_for_status()
+            used_url = url
+            break
+        except requests.RequestException as exc:
+            last_exc = exc
+            continue
+    else:
+        raise last_exc
 
     _JSON_PATH.write_bytes(resp.content)
 
     meta = {
-        "fonte_url": _OVERPASS_URL,
+        "fonte_url": used_url,
         "query": _OVERPASS_QUERY.strip(),
         "data_coleta": datetime.now(UTC).isoformat(),
         "hash_sha256": hashlib.sha256(resp.content).hexdigest(),

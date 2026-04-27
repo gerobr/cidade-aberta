@@ -71,7 +71,10 @@ def load_semob():  # type: ignore[return]
 
 @st.cache_data(show_spinner="Carregando OSM (dados atuais)...")
 def load_osm():  # type: ignore[return]
-    return osm_mod.parse(osm_mod.fetch())
+    try:
+        return osm_mod.parse(osm_mod.fetch())
+    except Exception:
+        return None
 
 
 @st.cache_data
@@ -109,8 +112,12 @@ with tab_mapa:
     use_osm = fonte_sel.startswith("OpenStreetMap")
 
     if use_osm:
+        gdf_osm = load_osm()
+        if gdf_osm is None:
+            st.warning("Overpass API indisponível no momento. Tente novamente em alguns minutos.")
+            st.stop()
         st.caption("Fonte: OpenStreetMap via Overpass API · contribuidores OSM · licença ODbL 1.0")
-        gdf = load_osm()
+        gdf = gdf_osm
         tipologia_map = {t: (t, c) for t, c in _OSM_TIPOLOGIA.items()}
         name_col = "nome"
         has_ra = False
@@ -123,13 +130,17 @@ with tab_mapa:
 
     # Comparison banner
     km_semob = load_semob()["km"].sum()
-    km_osm = load_osm()["km"].sum()
-    delta_pct = (km_osm - km_semob) / km_semob * 100
-    st.info(
-        f"**Comparativo:** SEMOB 2018 = **{km_semob:.0f} km** · "
-        f"OSM atual = **{km_osm:.0f} km** · "
-        f"delta = **+{km_osm - km_semob:.0f} km** ({delta_pct:+.0f}%)"
-    )
+    gdf_osm_banner = load_osm()
+    if gdf_osm_banner is not None:
+        km_osm = gdf_osm_banner["km"].sum()
+        delta_pct = (km_osm - km_semob) / km_semob * 100
+        st.info(
+            f"**Comparativo:** SEMOB 2018 = **{km_semob:.0f} km** · "
+            f"OSM atual = **{km_osm:.0f} km** · "
+            f"delta = **+{km_osm - km_semob:.0f} km** ({delta_pct:+.0f}%)"
+        )
+    else:
+        st.info(f"**SEMOB 2018 = {km_semob:.0f} km** · OSM indisponível agora")
 
     # Filters
     col_f1, col_f2 = st.columns(2)
@@ -237,11 +248,11 @@ with tab_promessas:
 
     # KM baselines
     km_semob_b = load_semob()["km"].sum()
-    km_osm_b = load_osm()["km"].sum()
-
+    gdf_osm_b = load_osm()
+    osm_txt = f"OSM atual = {gdf_osm_b['km'].sum():.0f} km · " if gdf_osm_b is not None else ""
     st.info(
         f"**Baseline cicloviário:** SEMOB set/2018 = {km_semob_b:.0f} km · "
-        f"OSM atual = {km_osm_b:.0f} km. "
+        f"{osm_txt}"
         "Ibaneis cita 200 km como rede existente no plano de 2022."
     )
 
