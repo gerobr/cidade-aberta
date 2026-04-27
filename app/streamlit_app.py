@@ -9,6 +9,7 @@ import streamlit.components.v1 as components
 
 import cidade_aberta.ingest.osm_ciclovias as osm_mod
 import cidade_aberta.ingest.semob_ciclovias as semob_mod
+import cidade_aberta.ingest.transparencia_licitacoes as lic_mod
 from cidade_aberta.paths import DATA_PROCESSED
 
 st.set_page_config(
@@ -79,6 +80,14 @@ def load_promessas() -> dict:  # type: ignore[return]
     if not path.exists():
         return {}
     return json.loads(path.read_text())
+
+
+@st.cache_data(show_spinner="Carregando licitações de mobilidade...")
+def load_licitacoes() -> pd.DataFrame:  # type: ignore[return]
+    parquet = DATA_PROCESSED / "transparencia" / "licitacoes_mobilidade.parquet"
+    if parquet.exists():
+        return pd.read_parquet(parquet)
+    return lic_mod.fetch_and_parse()
 
 
 st.title("Cidade Aberta")
@@ -305,3 +314,99 @@ with tab_promessas:
         "⚠️ Promessas extraídas por IA com revisão humana. "
         "Valide contra os PDFs originais antes de publicar qualquer número."
     )
+
+    # ── LICITAÇÕES DE EXECUÇÃO ──────────────────────────────────────────────
+    st.divider()
+    st.subheader("Execução — Licitações Cicloviárias (DER-DF + SEMOB, 2022–2025)")
+    st.caption(
+        "Fonte: Portal da Transparência DF · dados.df.gov.br · "
+        "Filtro: órgãos DER-DF e SEMOB · "
+        "Objeto contém 'ciclovi', 'ciclofaix', 'ciclorrota' ou 'mobilidade ativa'"
+    )
+
+    df_lic = load_licitacoes()
+
+    if df_lic.empty:
+        st.warning("Dados de licitações não disponíveis.")
+    else:
+        df_cic = df_lic[df_lic["relacionado_ciclovia"]].copy()
+
+        col_k1, col_k2, col_k3 = st.columns(3)
+        col_k1.metric("Licitações cicloviárias encontradas", len(df_cic))
+        col_k2.metric(
+            "Valor total homologado",
+            f"R$ {df_cic['total_homologado'].sum() / 1e6:.1f} M",
+        )
+        col_k3.metric(
+            "Licitações mobilidade (todos os temas)",
+            len(df_lic),
+            help="Total de licitações de DER-DF + SEMOB no período",
+        )
+
+        if df_cic.empty:
+            st.info(
+                "Nenhuma licitação com palavras-chave cicloviárias"
+                " encontrada nos dados disponíveis."
+            )
+        else:
+            # Year breakdown bar
+            por_ano = (
+                df_cic.groupby("ano")["total_homologado"]
+                .sum()
+                .reset_index()
+                .rename(columns={"ano": "Ano", "total_homologado": "Valor (R$)"})
+            )
+            st.bar_chart(por_ano.set_index("Ano"), y="Valor (R$)")
+
+            # Contract table
+            df_display = df_cic[
+                [
+                    "ano",
+                    "numero_licitacao",
+                    "modalidade",
+                    "situacao",
+                    "orgao",
+                    "total_homologado",
+                    "objeto",
+                ]
+            ].copy()
+            df_display["total_homologado"] = df_display["total_homologado"].apply(
+                lambda v: f"R$ {v:,.0f}"
+            )
+            df_display["objeto"] = df_display["objeto"].str[:200]
+            st.dataframe(
+                df_display,
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "ano": st.column_config.NumberColumn("Ano", width=60),
+                    "numero_licitacao": st.column_config.TextColumn("Nº Licitação", width=110),
+                    "modalidade": st.column_config.TextColumn("Modalidade", width=120),
+                    "situacao": st.column_config.TextColumn("Situação", width=160),
+                    "orgao": st.column_config.TextColumn("Órgão", width=180),
+                    "total_homologado": st.column_config.TextColumn("Valor", width=120),
+                    "objeto": st.column_config.TextColumn("Objeto (resumido)", width=400),
+                },
+            )
+
+            with st.expander("Ver licitações de mobilidade (todos os temas)"):
+                df_mob = df_lic[
+                    [
+                        "ano",
+                        "numero_licitacao",
+                        "modalidade",
+                        "situacao",
+                        "orgao",
+                        "total_homologado",
+                    ]
+                ].copy()
+                df_mob["total_homologado"] = df_mob["total_homologado"].apply(
+                    lambda v: f"R$ {v:,.0f}"
+                )
+                st.dataframe(df_mob, use_container_width=True, hide_index=True)
+
+        st.caption(
+            "⚠️ Limitação: o filtro por palavra-chave captura apenas contratos que mencionam "
+            "'ciclovia' explicitamente no objeto. Contratos de mobilidade ativa integrados a obras "
+            "maiores podem não aparecer aqui."
+        )
