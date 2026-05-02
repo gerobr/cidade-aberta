@@ -259,13 +259,22 @@ with tab_mapa:
 # ──────────────────────────────────────────────
 # TAB 2 — PROMESSAS VS. REALIDADE
 # ──────────────────────────────────────────────
-with tab_promessas:
-    st.subheader("Promessas de Mobilidade — GDF 2022")
+_FOCAL_CANDIDATO = "Ibaneis Rocha"
+# Local PDF served via Streamlit static (.streamlit/config.toml::enableStaticServing).
+# URL pattern: /app/static/<filename>
+_PDF_URL = {_FOCAL_CANDIDATO: "/app/static/ibaneis_plano_gov_2022.pdf"}
 
-    promessas = load_promessas()
-    if not promessas:
+with tab_promessas:
+    st.subheader(f"Promessas de Mobilidade — {_FOCAL_CANDIDATO} (Plano de Governo 2022)")
+
+    promessas_full = load_promessas()
+    if not promessas_full:
         st.warning("Arquivo de promessas não encontrado em data/processed/tse/.")
         st.stop()
+
+    # Restrict the entire tab to the current-mandate candidate. Other candidates
+    # remain in the underlying JSON for historical record but are not displayed.
+    promessas = {k: v for k, v in promessas_full.items() if k == _FOCAL_CANDIDATO}
 
     # Provenance block — required by CLAUDE.md (rastreabilidade de dado)
     meta = load_promessas_meta()
@@ -273,11 +282,13 @@ with tab_promessas:
     fonte_zip = meta.get("fonte_zip", "")
     data_extracao = meta.get("data_extracao", "—")
     modelo = meta.get("modelo", "")
-    pdfs_lista = "; ".join(f"{c}: {p}" for c, p in fontes_pdf.items())
+    pdf_focal = fontes_pdf.get(_FOCAL_CANDIDATO, "—")
+    pdf_url_focal = _PDF_URL.get(_FOCAL_CANDIDATO, "")
     st.caption(
         f"**Origem dos dados:** Tribunal Superior Eleitoral — Planos de governo "
-        f"registrados na eleição de **2022** · arquivo ZIP: "
-        f"[{fonte_zip}]({fonte_zip}) · PDFs originais: {pdfs_lista} · "
+        f"registrados na eleição de **2022** · "
+        f"PDF original: [{pdf_focal}]({pdf_url_focal}) · "
+        f"ZIP completo da TSE: [{fonte_zip}]({fonte_zip}) · "
         f"Extração estruturada por IA ({modelo}) em **{data_extracao}**, "
         f"com revisão humana."
     )
@@ -358,97 +369,74 @@ recomendada antes de publicação.
             st_info = _lookup_status(candidato, p["descricao"])
             rows.append(
                 {
-                    "candidato": candidato,
                     "tema": _TEMA_LABEL.get(p["tema"], p["tema"]),
                     "descricao": p["descricao"],
                     "meta_quantitativa": p.get("meta_quantitativa") or "—",
                     "prazo": p.get("prazo") or "—",
                     "status": _STATUS_LABEL.get(st_info["status"], "—"),
                     "fonte": "TSE 2022",
-                    "fonte_pdf": fontes_pdf.get(candidato, "—"),
+                    "fonte_pdf_label": fontes_pdf.get(candidato, "—"),
+                    "fonte_pdf_url": _PDF_URL.get(candidato, ""),
                     "data_extracao": data_extracao,
                     "nota_revisao": st_info.get("nota", ""),
                     "trecho_original": p.get("trecho_original", ""),
+                    "_candidato": candidato,  # kept internal for note rendering
                 }
             )
     df = pd.DataFrame(rows)
 
-    # Filters
-    col_f1, col_f2 = st.columns(2)
-    candidatos = sorted(df["candidato"].unique())
-    # Default to Ibaneis only — this tab is the retrospective of the current
-    # mandate, not an electoral comparison. Grass is opt-in for context.
-    default_cand = [c for c in candidatos if c == "Ibaneis Rocha"] or candidatos
-    cand_sel = col_f1.multiselect(
-        "Candidato",
-        candidatos,
-        default=default_cand,
-        help=(
-            "Por padrão, apenas Ibaneis Rocha (mandato 2022-2026, foco do retrospectivo). "
-            "Adicione Leandro Grass para comparação histórica do que foi prometido pela "
-            "oposição em 2022."
-        ),
-    )
     temas = sorted(df["tema"].unique())
-    temas_sel = col_f2.multiselect("Tema", temas, default=temas)
+    temas_sel = st.multiselect("Filtrar por tema", temas, default=temas)
+    df_filt = df[df["tema"].isin(temas_sel)]
 
-    df_filt = df[df["candidato"].isin(cand_sel) & df["tema"].isin(temas_sel)]
-
-    # Count per candidate
-    col1, col2 = st.columns(2)
-    for col, cand in zip([col1, col2], candidatos, strict=False):
-        n = len(df_filt[df_filt["candidato"] == cand])
-        cor = _COR_CANDIDATO.get(cand, "#666")
-        col.markdown(
-            f"<div style='padding:12px;border-left:4px solid {cor};"
-            f"background:#f8f9fa;color:#222'>"
-            f"<b style='color:{cor}'>{cand}</b><br>{n} promessa(s) filtrada(s)"
-            f"</div>",
-            unsafe_allow_html=True,
-        )
+    cor_focal = _COR_CANDIDATO.get(_FOCAL_CANDIDATO, "#666")
+    st.markdown(
+        f"<div style='padding:12px;border-left:4px solid {cor_focal};"
+        f"background:#f8f9fa;color:#222;margin-bottom:12px'>"
+        f"<b style='color:{cor_focal}'>{_FOCAL_CANDIDATO}</b> · "
+        f"{len(df_filt)} promessa(s) com os filtros aplicados (de {len(df)} totais)"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
 
     st.divider()
 
-    # Table
+    # Table — PDF original is rendered as a clickable link via LinkColumn
     st.dataframe(
         df_filt[
             [
-                "candidato",
                 "tema",
                 "descricao",
                 "meta_quantitativa",
                 "prazo",
                 "status",
                 "fonte",
-                "fonte_pdf",
+                "fonte_pdf_url",
                 "data_extracao",
             ]
         ],
         use_container_width=True,
         hide_index=True,
         column_config={
-            "candidato": st.column_config.TextColumn("Candidato", width=140),
             "tema": st.column_config.TextColumn("Tema", width=130),
-            "descricao": st.column_config.TextColumn("Promessa", width=360),
+            "descricao": st.column_config.TextColumn("Promessa", width=380),
             "meta_quantitativa": st.column_config.TextColumn("Meta", width=130),
             "prazo": st.column_config.TextColumn("Prazo", width=90),
             "status": st.column_config.TextColumn(
                 "Execução (revisão manual)",
                 width=170,
-                help=(
-                    "Veredicto de revisão humana cruzando promessa com licitações DER/SEMOB. "
-                    "Apenas promessas do mandato vigente (Ibaneis 2022-2026) recebem status."
-                ),
+                help=("Veredicto de revisão humana cruzando promessa com licitações DER/SEMOB."),
             ),
             "fonte": st.column_config.TextColumn(
                 "Origem",
                 width=100,
                 help="Fonte primária da promessa: plano de governo registrado no TSE.",
             ),
-            "fonte_pdf": st.column_config.TextColumn(
+            "fonte_pdf_url": st.column_config.LinkColumn(
                 "PDF original",
-                width=200,
-                help="Nome do arquivo PDF dentro do ZIP da TSE 2022.",
+                width=140,
+                display_text="Abrir PDF",
+                help="Abre o plano de governo original do TSE numa nova aba.",
             ),
             "data_extracao": st.column_config.TextColumn(
                 "Extraído em",
@@ -463,11 +451,10 @@ recomendada antes de publicação.
     if not notas_revisao.empty:
         with st.expander("Notas da revisão manual de execução"):
             for _, row in notas_revisao.iterrows():
-                cor = _COR_CANDIDATO.get(row["candidato"], "#666")
                 st.markdown(
-                    f"<div style='border-left:3px solid {cor};padding:8px 12px;"
+                    f"<div style='border-left:3px solid {cor_focal};padding:8px 12px;"
                     f"margin-bottom:8px;background:#fafafa;color:#222'>"
-                    f"<small><b>{row['candidato']}</b> · {row['tema']} · "
+                    f"<small><b>{row['tema']}</b> · "
                     f"<b>{row['status']}</b></small><br>"
                     f"<i>Promessa:</i> {row['descricao']}<br>"
                     f"<i>Nota:</i> {row['nota_revisao']}"
@@ -476,13 +463,13 @@ recomendada antes de publicação.
                 )
 
     # Detail expander
-    with st.expander("Ver trechos originais dos planos"):
+    with st.expander("Ver trechos originais do plano"):
         for _, row in df_filt.iterrows():
-            cor = _COR_CANDIDATO.get(row["candidato"], "#666")
             st.markdown(
-                f"<div style='border-left:3px solid {cor};padding:8px 12px;margin-bottom:8px'>"
-                f"<small><b>{row['candidato']}</b> · {row['tema']} · "
-                f"Fonte: TSE 2022 · {row['fonte_pdf']}</small><br>"
+                f"<div style='border-left:3px solid {cor_focal};"
+                f"padding:8px 12px;margin-bottom:8px'>"
+                f"<small><b>{row['tema']}</b> · "
+                f"Fonte: TSE 2022 · {row['fonte_pdf_label']}</small><br>"
                 f'<i>"{row["trecho_original"]}"</i>'
                 f"</div>",
                 unsafe_allow_html=True,
