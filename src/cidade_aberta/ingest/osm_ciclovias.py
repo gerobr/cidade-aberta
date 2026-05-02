@@ -48,11 +48,13 @@ _TIPO_MAP = {
 }
 
 
-def fetch(force: bool = False) -> Path:
+def fetch(force: bool = False, timeout: int = 15) -> Path:
     """Download DF cycling ways from Overpass API and cache locally.
 
     Args:
         force: Re-download even if cache exists.
+        timeout: Per-mirror timeout in seconds. Kept short so a fully-down
+            Overpass network fails fast (UI must stay responsive).
     """
     _RAW_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -63,7 +65,7 @@ def fetch(force: bool = False) -> Path:
     used_url = _OVERPASS_URLS[0]
     for url in _OVERPASS_URLS:
         try:
-            resp = requests.post(url, data={"data": _OVERPASS_QUERY}, timeout=90)
+            resp = requests.post(url, data={"data": _OVERPASS_QUERY}, timeout=timeout)
             resp.raise_for_status()
             used_url = url
             break
