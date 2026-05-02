@@ -382,7 +382,7 @@ wheels = [
 [[package]]
 name = "cidade-aberta"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "anthropic" },
     { name = "beautifulsoup4" },
@@ -390,6 +390,7 @@ dependencies = [
     { name = "geopandas" },
     { name = "pandas" },
     { name = "pdfplumber" },
+    { name = "pyarrow" },
     { name = "pydantic-settings" },
     { name = "requests" },
     { name = "streamlit" },
@@ -413,6 +414,7 @@ requires-dist = [
     { name = "geopandas", specifier = ">=1.1.3" },
     { name = "pandas", specifier = ">=3.0.2" },
     { name = "pdfplumber", specifier = ">=0.11.9" },
+    { name = "pyarrow", specifier = ">=21.0.0" },
     { name = "pydantic-settings", specifier = ">=2.14.0" },
     { name = "requests", specifier = ">=2.33.1" },
     { name = "streamlit", specifier = ">=1.56.0" },

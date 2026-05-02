@@ -95,6 +95,35 @@ uv run pytest
 uv run streamlit run app/streamlit_app.py
 ```
 
+## Deploy (Streamlit Community Cloud)
+
+O dashboard v0.1 está pronto pra publicação gratuita no Streamlit Community Cloud.
+
+**Pré-requisitos:**
+- Repositório no GitHub (público ou privado).
+- Conta no [share.streamlit.io](https://share.streamlit.io) ligada à conta do GitHub.
+
+**Passo a passo:**
+1. `git push` da branch atual pro GitHub.
+2. Em [share.streamlit.io](https://share.streamlit.io), clicar em **New app**.
+3. Selecionar:
+   - **Repository:** `<seu-user>/cidade-aberta`
+   - **Branch:** `master`
+   - **Main file path:** `app/streamlit_app.py`
+   - **Python version:** 3.12
+4. Clicar em **Deploy**. O cold start leva ~3–5 min (instala deps + faz primeiro fetch da malha SEMOB).
+
+**Arquivos relevantes pro deploy** (já versionados):
+- `requirements.txt` — deps de runtime (snapshot achatado de `pyproject.toml` sem libs de dev/ingest).
+- `pyproject.toml` — fonte canônica, com `[build-system]` hatchling pra instalar o pacote local.
+- `.streamlit/config.toml` — habilita `enableStaticServing` (pra servir o PDF original do plano de governo).
+- `app/static/ibaneis_plano_gov_2022.pdf` — plano de governo Ibaneis 2022 (TSE), 72 págs.
+- `data/processed/**/*.parquet` e `*.json` — base já processada; o app não baixa dados do TSE/Transparência em runtime.
+
+**O que o app baixa em runtime** (cacheado após primeira chamada):
+- Malha cicloviária SEMOB (`dados.df.gov.br`, ~6 MB).
+- OpenStreetMap via Overpass (opcional, com timeout de 15s e fallback gracioso se mirrors estiverem fora).
+
 ## Licença
 
 MIT pro código. Dados são de fontes públicas e mantidos rastreáveis à origem.
