@@ -56,3 +56,42 @@ Top 3 para o Bloco 2:
 
 ### Próximos passos
 Bloco 2: baixar malha cicloviária, visualizar no Streamlit, cruzar com licitações de DER-DF/SEMOB.
+
+---
+
+## ADR-003: Veredicto humano de execução das promessas (2026-05-02)
+
+### Contexto
+Com promessas extraídas por IA (TSE 2022) e licitações homologadas (DER-DF + SEMOB 2022–2025) na base, o passo seguinte é cruzar **cada promessa com cada contrato** e atribuir um veredicto. Há duas formas de fazer isso: cálculo automático (match fuzzy de palavras-chave) ou revisão manual.
+
+O CLAUDE.md exige: "IA é inspeção, não fonte. Nunca publicar número gerado por IA sem validação humana." O cruzamento promessa↔contrato é exatamente o tipo de afirmação editorial que vai virar manchete — não pode ser automático.
+
+### Decisão
+- Veredicto registrado em `data/processed/tse/promessas_status.json`, versionado, com 4 valores possíveis: `encontrado` / `parcial` / `nao_encontrado` / `nao_aplicavel`.
+- Match feito por prefixo da `descricao` da promessa (60 caracteres) — robusto a pequenas mudanças de extração da IA, mas estável o suficiente.
+- Apenas Ibaneis recebe veredicto (mandato vigente). Grass marcado `nao_aplicavel`.
+- Cada item carrega `contratos_relacionados` (lista de strings legíveis) e `nota` (justificativa do revisor).
+- O dashboard exibe coluna "Execução (revisão manual)" na tabela e expander com as notas completas.
+
+Veredicto inicial (2026-05-02) das 4 promessas de mobilidade ativa do Ibaneis 2022:
+- Ciclovias alimentadoras (genérica): `nao_encontrado`
+- 3 trechos nomeados (EPIA, Lago Sul, Lago Norte): `nao_encontrado`
+- Bicicleta compartilhada: `nao_encontrado`
+- Bicicletários/paraciclos: `parcial` (só paraciclos cobertos, contratado em 2025)
+
+### Alternativas consideradas
+- **Match automático por palavra-chave promessa↔contrato:** rejeitado. Falsos positivos altos (DF-205 e DF-473 têm "ciclovia" no objeto mas não correspondem a promessa nenhuma). O custo do erro editorial é alto demais.
+- **Match assistido por IA com flag de revisão:** plausível para o futuro (centenas de promessas em 2026), mas overkill agora — temos apenas 4 promessas relevantes. Adicionar quando o volume justificar.
+- **Salvar status no próprio `promessas_mobilidade.json`:** rejeitado para preservar a separação "extração da IA" vs. "validação humana". Arquivos separados, fontes de verdade distintas.
+
+### Consequências
+- ✅ Dashboard pode publicar veredicto "X de Y promessas executadas" com lastro humano.
+- ✅ Audit trail claro: `_meta.revisor` + `data_revisao` + `metodo` + `limitacao` no JSON.
+- ✅ Quando IA reextrair e mudar levemente o texto da `descricao`, o match por prefixo de 60 chars tende a sobreviver — se quebrar, a coluna de status mostra "—" (visível) em vez de silenciar.
+- ⚠️ A revisão precisa ser refeita manualmente cada vez que novas licitações entrarem. Não é caro hoje (3 contratos), pode ficar caro depois — reavaliar quando o volume passar de ~20 contratos.
+- ⚠️ Limitação herdada: filtro só captura DER-DF/SEMOB. Contratos de Novacap, GDF central, ou pavimentação urbana com ciclovia embutida ficam de fora. Documentado em `_meta.limitacao`.
+
+### Próximos passos
+- Testes em `tests/test_transparencia_licitacoes.py` (item 1.3 do PLANO-ELEITORAL-2026).
+- Investigar despesas/empenhos pra fechar o ciclo licitação→pagamento (item 1.2).
+- Deploy v0.1 no Streamlit Community Cloud (item 1.4).

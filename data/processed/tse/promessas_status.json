@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "descricao": "Veredicto humano sobre execução das promessas de mobilidade do plano de governo 2022. Cruzamento manual com licitações DER-DF + SEMOB 2022-2025 (data/processed/transparencia/licitacoes_mobilidade.parquet).",
+    "data_revisao": "2026-05-02",
+    "revisor": "germanofmcorrea",
+    "metodo": "Leitura manual da descricao + trecho_original da promessa, comparada ao objeto/órgão/ano de cada licitação cicloviária. Status atribuído conservadoramente: apenas correspondência clara conta como execução.",
+    "limitacao": "Filtro restrito a DER-DF e SEMOB; contratos de pavimentação urbana com ciclovia embutida em outros órgãos podem não estar mapeados."
+  },
+  "Ibaneis Rocha": [
+    {
+      "descricao_match": "Implantar ciclovias como complemento ao transporte público e como ciclovias alimentadoras",
+      "status": "nao_encontrado",
+      "contratos_relacionados": [],
+      "nota": "Promessa genérica sem trecho específico. Nenhum contrato DER/SEMOB 2022-2025 trata de ciclovia como alimentadora de sistema estrutural de transporte."
+    },
+    {
+      "descricao_match": "Ampliar a rede de ciclovias com novos trechos: EPIA (Balão do Torto ao Catetinho), Lago Sul e Lago Norte",
+      "status": "nao_encontrado",
+      "contratos_relacionados": [],
+      "nota": "Nenhum dos 3 trechos nomeados (EPIA, Lago Sul, Lago Norte) tem contrato identificado. A licitação da DF-473 cita ciclovia, mas em rodovia entre DF-463 e BR-251, sem relação com os trechos prometidos."
+    },
+    {
+      "descricao_match": "Ampliar o sistema de bicicletas compartilhadas em todo o DF",
+      "status": "nao_encontrado",
+      "contratos_relacionados": [],
+      "nota": "Nenhuma licitação de bicicleta compartilhada identificada no recorte DER/SEMOB 2022-2025."
+    },
+    {
+      "descricao_match": "Identificar polos e implantar bicicletários gratuitos nas estações; paraciclos em escolas, hospitais e equipamentos culturais",
+      "status": "parcial",
+      "contratos_relacionados": ["SEMOB 2025 — paraciclos em áreas públicas (R$ 4,5M)"],
+      "nota": "Cobre paraciclos em áreas públicas. Não há contrato dedicado a bicicletários gratuitos em estações de TP. Contratado no último ano do mandato (2025)."
+    }
+  ],
+  "Leandro Grass": [
+    {
+      "descricao_match": "*",
+      "status": "nao_aplicavel",
+      "nota": "Candidato derrotado em 2022; promessas listadas para comparação eleitoral, não para fiscalização de execução."
+    }
+  ]
+}

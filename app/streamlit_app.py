@@ -85,6 +85,22 @@ def load_promessas() -> dict:  # type: ignore[return]
     return json.loads(path.read_text())
 
 
+@st.cache_data
+def load_promessas_status() -> dict:  # type: ignore[return]
+    path = DATA_PROCESSED / "tse" / "promessas_status.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text())
+
+
+_STATUS_LABEL = {
+    "encontrado": "✅ Encontrado",
+    "parcial": "⚠️ Parcial",
+    "nao_encontrado": "❌ Não encontrado",
+    "nao_aplicavel": "—",
+}
+
+
 @st.cache_data(show_spinner="Carregando licitações de mobilidade...")
 def load_licitacoes() -> pd.DataFrame:  # type: ignore[return]
     parquet = DATA_PROCESSED / "transparencia" / "licitacoes_mobilidade.parquet"
@@ -246,6 +262,52 @@ with tab_promessas:
         st.warning("Arquivo de promessas não encontrado em data/processed/tse/.")
         st.stop()
 
+    # ── SÍNTESE EDITORIAL — RETROSPECTIVO IBANEIS 2022–2026 ──────────────────
+    _BIKE_TEMAS = {"ciclovia", "bicicletário", "bicicleta compartilhada", "mobilidade ativa"}
+    n_ibaneis = len(promessas.get("Ibaneis Rocha", []))
+    n_grass = len(promessas.get("Leandro Grass", []))
+    bike_ibaneis = sum(1 for p in promessas.get("Ibaneis Rocha", []) if p["tema"] in _BIKE_TEMAS)
+    bike_grass = sum(1 for p in promessas.get("Leandro Grass", []) if p["tema"] in _BIKE_TEMAS)
+
+    df_lic_synth = load_licitacoes()
+    if not df_lic_synth.empty:
+        df_cic_synth = df_lic_synth[df_lic_synth["relacionado_ciclovia"]]
+        n_contratos = len(df_cic_synth)
+        valor_contratos_mi = df_cic_synth["total_homologado"].sum() / 1e6
+    else:
+        n_contratos = 0
+        valor_contratos_mi = 0.0
+
+    st.markdown(
+        f"""
+<div style='background:#fff8e1;border-left:5px solid #f39c12;padding:16px 20px;
+border-radius:4px;margin-bottom:16px'>
+<h4 style='margin:0 0 12px 0;color:#7d5a00'>Retrospectivo Ibaneis 2022–2026 — síntese editorial</h4>
+<ul style='margin:0;padding-left:20px;line-height:1.7'>
+<li><b>{n_ibaneis} promessas de mobilidade</b> extraídas do plano de Ibaneis Rocha
+(2022) · <b>{n_grass}</b> do plano de Leandro Grass (oposição em 2022).</li>
+<li><b>{bike_ibaneis} promessas de mobilidade ativa</b> no plano de Ibaneis
+(ciclovia, bicicletário, bicicleta compartilhada) · <b>{bike_grass}</b> no de Grass.</li>
+<li><b>{n_contratos} licitações cicloviárias homologadas</b> em 2022–2025
+(DER-DF + SEMOB), totalizando <b>R$ {valor_contratos_mi:.1f} M</b>.</li>
+<li><b>Conclusão:</b> das promessas específicas de ciclovia de Ibaneis
+(EPIA Balão do Torto–Catetinho, Lago Sul/Norte, Águas Claras),
+<b>nenhum contrato dedicado</b> foi identificado. Os 3 contratos com palavra-chave
+cicloviária são: pavimentação da DF-205 (ciclovia como item de obra rodoviária),
+projeto da DF-473 (rodovia + ciclovia), e instalação de paraciclos pela SEMOB
+(estacionamento, não infraestrutura cicloviária).</li>
+</ul>
+<p style='margin:12px 0 0 0;font-size:13px;color:#555'>
+<b>Ausência também é dado:</b> não foram encontrados contratos dedicados de implantação
+ou ampliação de rede cicloviária no recorte DER-DF/SEMOB. O filtro pode subestimar
+contratos de pavimentação urbana com ciclovia embutida — investigação manual
+recomendada antes de publicação.
+</p>
+</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     # KM baselines
     km_semob_b = load_semob()["km"].sum()
     gdf_osm_b = load_osm()
@@ -256,10 +318,27 @@ with tab_promessas:
         "Ibaneis cita 200 km como rede existente no plano de 2022."
     )
 
+    # Manual review status — keyed by (candidato, prefix of descricao)
+    status_data = load_promessas_status()
+    status_index: dict[tuple[str, str], dict] = {}
+    for cand, items in status_data.items():
+        if cand.startswith("_"):
+            continue
+        for it in items:
+            key = (cand, it["descricao_match"][:60])
+            status_index[key] = it
+
+    def _lookup_status(cand: str, descricao: str) -> dict:
+        for (c, prefix), it in status_index.items():
+            if c == cand and (prefix == "*" or descricao.startswith(prefix)):
+                return it
+        return {"status": "nao_aplicavel", "nota": ""}
+
     # Flatten promises into a DataFrame
     rows = []
     for candidato, lista in promessas.items():
         for p in lista:
+            st_info = _lookup_status(candidato, p["descricao"])
             rows.append(
                 {
                     "candidato": candidato,
@@ -267,6 +346,8 @@ with tab_promessas:
                     "descricao": p["descricao"],
                     "meta_quantitativa": p.get("meta_quantitativa") or "—",
                     "prazo": p.get("prazo") or "—",
+                    "status": _STATUS_LABEL.get(st_info["status"], "—"),
+                    "nota_revisao": st_info.get("nota", ""),
                     "trecho_original": p.get("trecho_original", ""),
                 }
             )
@@ -297,17 +378,42 @@ with tab_promessas:
 
     # Table
     st.dataframe(
-        df_filt[["candidato", "tema", "descricao", "meta_quantitativa", "prazo"]],
+        df_filt[["candidato", "tema", "descricao", "meta_quantitativa", "prazo", "status"]],
         use_container_width=True,
         hide_index=True,
         column_config={
             "candidato": st.column_config.TextColumn("Candidato", width=140),
             "tema": st.column_config.TextColumn("Tema", width=140),
-            "descricao": st.column_config.TextColumn("Promessa", width=400),
-            "meta_quantitativa": st.column_config.TextColumn("Meta", width=160),
-            "prazo": st.column_config.TextColumn("Prazo", width=120),
+            "descricao": st.column_config.TextColumn("Promessa", width=380),
+            "meta_quantitativa": st.column_config.TextColumn("Meta", width=140),
+            "prazo": st.column_config.TextColumn("Prazo", width=100),
+            "status": st.column_config.TextColumn(
+                "Execução (revisão manual)",
+                width=180,
+                help=(
+                    "Veredicto de revisão humana cruzando promessa com licitações DER/SEMOB. "
+                    "Apenas promessas do mandato vigente (Ibaneis 2022-2026) recebem status."
+                ),
+            ),
         },
     )
+
+    # Manual review notes for non-empty cases
+    notas_revisao = df_filt[df_filt["nota_revisao"].astype(bool)]
+    if not notas_revisao.empty:
+        with st.expander("Notas da revisão manual de execução"):
+            for _, row in notas_revisao.iterrows():
+                cor = _COR_CANDIDATO.get(row["candidato"], "#666")
+                st.markdown(
+                    f"<div style='border-left:3px solid {cor};padding:8px 12px;"
+                    f"margin-bottom:8px;background:#fafafa'>"
+                    f"<small><b>{row['candidato']}</b> · {row['tema']} · "
+                    f"<b>{row['status']}</b></small><br>"
+                    f"<i>Promessa:</i> {row['descricao']}<br>"
+                    f"<i>Nota:</i> {row['nota_revisao']}"
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
 
     # Detail expander
     with st.expander("Ver trechos originais dos planos"):
