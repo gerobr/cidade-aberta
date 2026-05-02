@@ -86,6 +86,14 @@ def load_promessas() -> dict:  # type: ignore[return]
 
 
 @st.cache_data
+def load_promessas_meta() -> dict:  # type: ignore[return]
+    path = DATA_PROCESSED / "tse" / "promessas_mobilidade.meta.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text())
+
+
+@st.cache_data
 def load_promessas_status() -> dict:  # type: ignore[return]
     path = DATA_PROCESSED / "tse" / "promessas_status.json"
     if not path.exists():
@@ -253,21 +261,31 @@ with tab_mapa:
 # ──────────────────────────────────────────────
 with tab_promessas:
     st.subheader("Promessas de Mobilidade — GDF 2022")
-    st.caption(
-        "Fonte: Planos de governo TSE 2022 · Extração assistida por IA — requer revisão humana"
-    )
 
     promessas = load_promessas()
     if not promessas:
         st.warning("Arquivo de promessas não encontrado em data/processed/tse/.")
         st.stop()
 
+    # Provenance block — required by CLAUDE.md (rastreabilidade de dado)
+    meta = load_promessas_meta()
+    fontes_pdf = meta.get("fontes_pdf", {})
+    fonte_zip = meta.get("fonte_zip", "")
+    data_extracao = meta.get("data_extracao", "—")
+    modelo = meta.get("modelo", "")
+    pdfs_lista = "; ".join(f"{c}: {p}" for c, p in fontes_pdf.items())
+    st.caption(
+        f"**Origem dos dados:** Tribunal Superior Eleitoral — Planos de governo "
+        f"registrados na eleição de **2022** · arquivo ZIP: "
+        f"[{fonte_zip}]({fonte_zip}) · PDFs originais: {pdfs_lista} · "
+        f"Extração estruturada por IA ({modelo}) em **{data_extracao}**, "
+        f"com revisão humana."
+    )
+
     # ── SÍNTESE EDITORIAL — RETROSPECTIVO IBANEIS 2022–2026 ──────────────────
     _BIKE_TEMAS = {"ciclovia", "bicicletário", "bicicleta compartilhada", "mobilidade ativa"}
     n_ibaneis = len(promessas.get("Ibaneis Rocha", []))
-    n_grass = len(promessas.get("Leandro Grass", []))
     bike_ibaneis = sum(1 for p in promessas.get("Ibaneis Rocha", []) if p["tema"] in _BIKE_TEMAS)
-    bike_grass = sum(1 for p in promessas.get("Leandro Grass", []) if p["tema"] in _BIKE_TEMAS)
 
     df_lic_synth = load_licitacoes()
     if not df_lic_synth.empty:
@@ -281,21 +299,20 @@ with tab_promessas:
     st.markdown(
         f"""
 <div style='background:#fff8e1;border-left:5px solid #f39c12;padding:16px 20px;
-border-radius:4px;margin-bottom:16px'>
+border-radius:4px;margin-bottom:16px;color:#222'>
 <h4 style='margin:0 0 12px 0;color:#7d5a00'>Retrospectivo Ibaneis 2022–2026 — síntese editorial</h4>
-<ul style='margin:0;padding-left:20px;line-height:1.7'>
-<li><b>{n_ibaneis} promessas de mobilidade</b> extraídas do plano de Ibaneis Rocha
-(2022) · <b>{n_grass}</b> do plano de Leandro Grass (oposição em 2022).</li>
-<li><b>{bike_ibaneis} promessas de mobilidade ativa</b> no plano de Ibaneis
-(ciclovia, bicicletário, bicicleta compartilhada) · <b>{bike_grass}</b> no de Grass.</li>
-<li><b>{n_contratos} licitações cicloviárias homologadas</b> em 2022–2025
-(DER-DF + SEMOB), totalizando <b>R$ {valor_contratos_mi:.1f} M</b>.</li>
+<ul style='margin:0;padding-left:20px;line-height:1.7;color:#222'>
+<li><b>{n_ibaneis} promessas de mobilidade</b> extraídas do plano de governo de
+Ibaneis Rocha (2022), das quais <b>{bike_ibaneis} de mobilidade ativa</b>
+(ciclovia, bicicletário, bicicleta compartilhada).</li>
+<li><b>{n_contratos} licitações cicloviárias homologadas</b> por DER-DF e SEMOB
+em 2022–2025, totalizando <b>R$ {valor_contratos_mi:.1f} M</b>.</li>
 <li><b>Conclusão:</b> das promessas específicas de ciclovia de Ibaneis
-(EPIA Balão do Torto–Catetinho, Lago Sul/Norte, Águas Claras),
+(EPIA Balão do Torto–Catetinho, Lago Sul, Lago Norte),
 <b>nenhum contrato dedicado</b> foi identificado. Os 3 contratos com palavra-chave
 cicloviária são: pavimentação da DF-205 (ciclovia como item de obra rodoviária),
-projeto da DF-473 (rodovia + ciclovia), e instalação de paraciclos pela SEMOB
-(estacionamento, não infraestrutura cicloviária).</li>
+projeto da DF-473 (rodovia + ciclovia em região distinta da prometida),
+e instalação de paraciclos pela SEMOB em 2025 (estacionamento, não infraestrutura cicloviária).</li>
 </ul>
 <p style='margin:12px 0 0 0;font-size:13px;color:#555'>
 <b>Ausência também é dado:</b> não foram encontrados contratos dedicados de implantação
@@ -347,6 +364,9 @@ recomendada antes de publicação.
                     "meta_quantitativa": p.get("meta_quantitativa") or "—",
                     "prazo": p.get("prazo") or "—",
                     "status": _STATUS_LABEL.get(st_info["status"], "—"),
+                    "fonte": "TSE 2022",
+                    "fonte_pdf": fontes_pdf.get(candidato, "—"),
+                    "data_extracao": data_extracao,
                     "nota_revisao": st_info.get("nota", ""),
                     "trecho_original": p.get("trecho_original", ""),
                 }
@@ -356,7 +376,19 @@ recomendada antes de publicação.
     # Filters
     col_f1, col_f2 = st.columns(2)
     candidatos = sorted(df["candidato"].unique())
-    cand_sel = col_f1.multiselect("Candidato", candidatos, default=candidatos)
+    # Default to Ibaneis only — this tab is the retrospective of the current
+    # mandate, not an electoral comparison. Grass is opt-in for context.
+    default_cand = [c for c in candidatos if c == "Ibaneis Rocha"] or candidatos
+    cand_sel = col_f1.multiselect(
+        "Candidato",
+        candidatos,
+        default=default_cand,
+        help=(
+            "Por padrão, apenas Ibaneis Rocha (mandato 2022-2026, foco do retrospectivo). "
+            "Adicione Leandro Grass para comparação histórica do que foi prometido pela "
+            "oposição em 2022."
+        ),
+    )
     temas = sorted(df["tema"].unique())
     temas_sel = col_f2.multiselect("Tema", temas, default=temas)
 
@@ -368,7 +400,8 @@ recomendada antes de publicação.
         n = len(df_filt[df_filt["candidato"] == cand])
         cor = _COR_CANDIDATO.get(cand, "#666")
         col.markdown(
-            f"<div style='padding:12px;border-left:4px solid {cor};background:#f8f9fa'>"
+            f"<div style='padding:12px;border-left:4px solid {cor};"
+            f"background:#f8f9fa;color:#222'>"
             f"<b style='color:{cor}'>{cand}</b><br>{n} promessa(s) filtrada(s)"
             f"</div>",
             unsafe_allow_html=True,
@@ -378,22 +411,49 @@ recomendada antes de publicação.
 
     # Table
     st.dataframe(
-        df_filt[["candidato", "tema", "descricao", "meta_quantitativa", "prazo", "status"]],
+        df_filt[
+            [
+                "candidato",
+                "tema",
+                "descricao",
+                "meta_quantitativa",
+                "prazo",
+                "status",
+                "fonte",
+                "fonte_pdf",
+                "data_extracao",
+            ]
+        ],
         use_container_width=True,
         hide_index=True,
         column_config={
             "candidato": st.column_config.TextColumn("Candidato", width=140),
-            "tema": st.column_config.TextColumn("Tema", width=140),
-            "descricao": st.column_config.TextColumn("Promessa", width=380),
-            "meta_quantitativa": st.column_config.TextColumn("Meta", width=140),
-            "prazo": st.column_config.TextColumn("Prazo", width=100),
+            "tema": st.column_config.TextColumn("Tema", width=130),
+            "descricao": st.column_config.TextColumn("Promessa", width=360),
+            "meta_quantitativa": st.column_config.TextColumn("Meta", width=130),
+            "prazo": st.column_config.TextColumn("Prazo", width=90),
             "status": st.column_config.TextColumn(
                 "Execução (revisão manual)",
-                width=180,
+                width=170,
                 help=(
                     "Veredicto de revisão humana cruzando promessa com licitações DER/SEMOB. "
                     "Apenas promessas do mandato vigente (Ibaneis 2022-2026) recebem status."
                 ),
+            ),
+            "fonte": st.column_config.TextColumn(
+                "Origem",
+                width=100,
+                help="Fonte primária da promessa: plano de governo registrado no TSE.",
+            ),
+            "fonte_pdf": st.column_config.TextColumn(
+                "PDF original",
+                width=200,
+                help="Nome do arquivo PDF dentro do ZIP da TSE 2022.",
+            ),
+            "data_extracao": st.column_config.TextColumn(
+                "Extraído em",
+                width=120,
+                help="Data em que a promessa foi extraída do PDF para esta base.",
             ),
         },
     )
@@ -406,7 +466,7 @@ recomendada antes de publicação.
                 cor = _COR_CANDIDATO.get(row["candidato"], "#666")
                 st.markdown(
                     f"<div style='border-left:3px solid {cor};padding:8px 12px;"
-                    f"margin-bottom:8px;background:#fafafa'>"
+                    f"margin-bottom:8px;background:#fafafa;color:#222'>"
                     f"<small><b>{row['candidato']}</b> · {row['tema']} · "
                     f"<b>{row['status']}</b></small><br>"
                     f"<i>Promessa:</i> {row['descricao']}<br>"
@@ -421,7 +481,8 @@ recomendada antes de publicação.
             cor = _COR_CANDIDATO.get(row["candidato"], "#666")
             st.markdown(
                 f"<div style='border-left:3px solid {cor};padding:8px 12px;margin-bottom:8px'>"
-                f"<small><b>{row['candidato']}</b> · {row['tema']}</small><br>"
+                f"<small><b>{row['candidato']}</b> · {row['tema']} · "
+                f"Fonte: TSE 2022 · {row['fonte_pdf']}</small><br>"
                 f'<i>"{row["trecho_original"]}"</i>'
                 f"</div>",
                 unsafe_allow_html=True,
