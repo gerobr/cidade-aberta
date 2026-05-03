@@ -84,3 +84,15 @@ Ver `docs/BLOCO-1.md` pra checklist detalhada. Em resumo:
 **Tempo previsto:** 90 minutos (bloco FocusMate).
 
 **Não ir além do escopo do Bloco 1.** O Bloco 2 (baixar e visualizar ciclovias DF) é outro dia. Resista à tentação de adiantar.
+
+## 9. Mapa cidadão (v0.2) — moderação e tom
+
+A partir do v0.2 o app aceita **conteúdo gerado por usuário** (reports de problemas urbanos com foto, comentários e upvotes). Isso muda algumas regras:
+
+- **Conteúdo de usuário não é dado oficial.** Reports cidadãos são uma terceira camada de verdade, ao lado de "promessas" (TSE) e "execução oficial" (SEMOB/DER). Não embaralhe os dois — sempre identificar a origem nas visualizações.
+- **Moderação em v0.2 é reativa, não proativa.** Sem detecção automática de PII, hate speech ou spam. Mitigações de v0.2: OAuth obrigatório (anti-spam), rate limit DB (3 reports/h/usuário), allowlist de moderadores via `MODERATOR_EMAILS`, hint visível pra evitar rostos/placas em fotos. Investir em moderação proativa só quando volume justificar.
+- **Tom da voz social do projeto:** factual e neutro. Posts no Bluesky/Mastodon devem informar o problema (categoria, local, link), nunca atacar pessoas ou partidos. Princípio: "alma política, forma rigorosa". Edits aprovados em `src/cidade_aberta/social/__init__.py::report_caption`.
+- **Privacidade da foto:** Pillow re-encoda em JPEG e remove EXIF (GPS, modelo da câmera, serial). Não armazenamos IP nem user-agent do reporter. O `user_id` (Supabase auth UUID) é interno; a UI mostra apenas `reporter_display_name`.
+- **Service role key (`SUPABASE_SERVICE_KEY`) bypassa RLS.** Nunca importar do código que roda no Streamlit (frontend); usar só em scripts CLI/notebooks de moderação.
+
+Ver `docs/DECISOES.md` ADR-004 para a decisão completa do pivot.

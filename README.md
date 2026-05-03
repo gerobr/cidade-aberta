@@ -8,17 +8,18 @@
 
 ## Status
 
-Em concepção. Primeira release (v0.1) prevista pra **final de maio de 2026**: dashboard público de ciclovias DF (prometido vs. executado).
+Em concepção. v0.1 (maio/2026) trouxe o observatório de ciclovias e promessas; v0.2 (em desenvolvimento) adiciona o **mapa cidadão**: relatos de problemas urbanos georreferenciados, com engajamento e amplificação em redes sociais.
 
 ## Escopo em escada
 
 | Mês | Foco | Entregável |
 |---|---|---|
 | 1 (maio/26) | Ciclovias DF: prometidas vs. executadas | Dashboard público v0.1 |
-| 2 (junho/26) | Tarifa + subsídio + reajuste de ônibus DF | v0.2 + matéria parceira |
-| 3 (julho/26) | Alertas automáticos via IA (contratos e promessas) | v0.3 |
+| 1.5 (maio/26) | **Mapa cidadão de problemas urbanos** | v0.2 — pivô para coleta participativa |
+| 2 (junho/26) | Tarifa + subsídio + reajuste de ônibus DF | v0.3 + matéria parceira |
+| 3 (julho/26) | Alertas automáticos via IA (contratos e promessas) | v0.4 |
 | 4–5 | Primeiros pagantes (jornalismo + mandato) | R$ 800–1.500/mês |
-| 6 | Expansão pra 2ª cidade | v0.4 multi-cidade |
+| 6 | Expansão pra 2ª cidade | v0.5 multi-cidade |
 | 7–8 | Consolidação comercial + 1º grant | R$ 2k/mês recorrente |
 
 ## Princípios
@@ -37,8 +38,11 @@ Em concepção. Primeira release (v0.1) prevista pra **final de maio de 2026**: 
 - **Gestão:** `uv` (pra deps e venv)
 - **Geo:** GeoPandas, Shapely, Folium
 - **ETL:** pandas, requests, BeautifulSoup4, pdfplumber
-- **Storage v0.1:** SQLite (arquivo local no repo)
-- **Storage v0.3+:** PostgreSQL + PostGIS
+- **Storage v0.1:** parquet/JSON versionados em `data/processed/` (read-only)
+- **Storage v0.2 (mapa cidadão):** Supabase (Postgres + Auth + Storage) para conteúdo gerado por usuário
+- **Storage v0.4+:** PostgreSQL + PostGIS self-hosted (caso volume justifique)
+- **Auth (mapa cidadão):** Supabase Auth (magic link por e-mail; Google OAuth opcional)
+- **Social outbound:** Bluesky (`atproto`) + Mastodon (`Mastodon.py`)
 - **IA:** Claude API (Sonnet) pra extração de texto (promessas, anomalias em contratos)
 - **App v0.1:** Streamlit (grátis, fácil de publicar)
 - **Publicação futura:** Vercel (site estático) + Railway/Fly (app)
@@ -123,6 +127,27 @@ O dashboard v0.1 está pronto pra publicação gratuita no Streamlit Community C
 **O que o app baixa em runtime** (cacheado após primeira chamada):
 - Malha cicloviária SEMOB (`dados.df.gov.br`, ~6 MB).
 - OpenStreetMap via Overpass (opcional, com timeout de 15s e fallback gracioso se mirrors estiverem fora).
+
+## Mapa cidadão (v0.2)
+
+A página default do app — `Reportar problema` — usa Supabase como backend para conteúdo gerado por usuário. Para rodar localmente ou publicar:
+
+1. **Provisionar Supabase** (free tier, região `sa-east-1` recomendada):
+   - SQL Editor → executar `supabase/migrations/0001_initial.sql`.
+   - Storage → criar bucket `report-photos` (public read, 5 MB max, mime `image/jpeg|png|webp`).
+   - Authentication → habilitar provider Email; opcionalmente Google OAuth.
+
+2. **Configurar secrets** (copiar `.env.example` → `.env` e/ou `.streamlit/secrets.toml.example` → `.streamlit/secrets.toml`):
+   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY`
+   - `APP_PUBLIC_URL` (URL pública do app, usada nos posts sociais)
+   - `BSKY_HANDLE`, `BSKY_APP_PASSWORD` (App Password, NÃO senha principal)
+   - `MASTODON_INSTANCE`, `MASTODON_TOKEN`
+   - `MODERATOR_EMAILS` (lista separada por vírgula)
+   - Defaults `BSKY_DRY_RUN=1` e `MASTODON_DRY_RUN=1` evitam posts reais em dev.
+
+3. **Em produção (Streamlit Cloud):** colar o mesmo conteúdo em Settings → Secrets na UI do app.
+
+Detalhes em `docs/DECISOES.md` (ADR-004) e `supabase/migrations/0001_initial.sql`.
 
 ## Licença
 

@@ -5,15 +5,20 @@ description = "Observatório de mobilidade urbana brasileira"
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=0.97.0",
+    "atproto>=0.0.50",
     "beautifulsoup4>=4.14.3",
     "folium>=0.20.0",
     "geopandas>=1.1.3",
+    "Mastodon.py>=1.8.1",
     "pandas>=3.0.2",
     "pdfplumber>=0.11.9",
+    "pillow>=11.0.0",
     "pyarrow>=21.0.0",
     "pydantic-settings>=2.14.0",
     "requests>=2.33.1",
     "streamlit>=1.56.0",
+    "streamlit-folium>=0.20.0",
+    "supabase>=2.10.0",
 ]
 
 [build-system]
@@ -43,3 +48,19 @@ select = ["E", "F", "I", "N", "W", "UP", "B", "SIM"]
 [tool.mypy]
 strict = true
 exclude = ["notebooks/"]
+
+# Third-party libs without type stubs (best-effort upstream).
+[[tool.mypy.overrides]]
+module = [
+    "atproto",
+    "atproto.*",
+    "mastodon",
+    "mastodon.*",
+    "streamlit_folium",
+    "supabase",
+    "supabase.*",
+    "geopandas",
+    "geopandas.*",
+    "shapely.*",
+]
+ignore_missing_imports = true

@@ -95,3 +95,51 @@ Veredicto inicial (2026-05-02) das 4 promessas de mobilidade ativa do Ibaneis 20
 - Testes em `tests/test_transparencia_licitacoes.py` (item 1.3 do PLANO-ELEITORAL-2026).
 - Investigar despesas/empenhos pra fechar o ciclo licitação→pagamento (item 1.2).
 - Deploy v0.1 no Streamlit Community Cloud (item 1.4).
+
+---
+
+## ADR-004: Pivot para mapa cidadão de problemas (2026-05-03)
+
+### Contexto
+O v0.1 era um observatório read-only (ciclovias SEMOB+OSM + promessas vs. realidade Ibaneis 2022). Ao usar/testar com pessoas, ficou claro que:
+- Os dados oficiais são desatualizados (SEMOB 2018, baseline de 200 km no plano 2022).
+- Falta uma camada de "realidade vivida" — onde o cidadão sente o problema.
+- A pressão por execução cresce quando o relato é amplificado em rede social, não quando vira gráfico em dashboard.
+
+### Decisão
+Adicionar uma terceira camada de verdade ao projeto: **reports cidadãos** (problemas urbanos de mobilidade marcados em mapa interativo, com foto, comentários e upvote). A camada é primária — vira a página default — sem remover ciclovias e promessas (que continuam como contexto comparativo).
+
+Stack:
+- **Persistência:** Supabase (Postgres + Auth + Storage). Free tier (500 MB DB + 1 GB Storage) cobre milhares de reports.
+- **Auth:** Supabase Auth, magic link por email + opcional Google OAuth. Leitura anônima; submeter/comentar/apoiar exige login.
+- **Mapa interativo:** `streamlit-folium` (`st_folium`) capturando clique para pin drop.
+- **Social outbound:** Bluesky (`atproto`) e Mastodon (`Mastodon.py`) via thread daemon após criar/atualizar report. Twitter/X excluído (custo da API). Inbound scraping fica fora do escopo.
+- **Refactor app:** `streamlit_app.py` vira navegador (`st.navigation`); páginas movidas para `app/views/` (evita conflito com auto-discovery do `pages/`).
+
+Schema versionado em `supabase/migrations/0001_initial.sql`. Tabelas: `reports`, `report_updates`, `report_engagements`. RLS aberta para leitura, restrita por `auth.uid()` para escrita. Trigger de rate limit no DB (3 reports/h/usuário).
+
+### Alternativas consideradas
+- **GitHub Issues como backend:** elegante mas limita escala (rate limit), comentários ficam públicos por default (privacidade), e mistura mantenedor com cidadania.
+- **Firebase / Firestore:** mesmo nível do Supabase, mas NoSQL não casa bem com filtros por região/categoria que queremos. Postgres > Firestore aqui.
+- **PostgreSQL self-hosted (Railway/Fly.io):** matchea o roadmap v0.3 do README, mas pula 2 meses. Supabase é mais barato e mais rápido pra v0.2.
+- **Streamlit nativo `st.login` (OIDC, 1.42+):** ainda imaturo pra Google OAuth + Supabase combinado; magic link via Supabase é mais previsível.
+
+### Consequências
+- ✅ Dataset de reports cidadãos vira ativo do projeto, complementando ciclovias e promessas. Permite manchetes do tipo "X reports da Asa Sul não foram resolvidos em Y meses".
+- ✅ Engajamento social: cada report vira post no Bluesky/Mastodon, ampliando pressão.
+- ✅ Reproducible: schema versionado, RLS no DB, secrets em `.streamlit/secrets.toml.example` + `.env.example`.
+- ⚠️ Dependência cloud nova (Supabase). Lock-in moderado — schema é Postgres puro, migrável para self-hosted depois.
+- ⚠️ Modera-se reagindo a relato: PII em fotos é hint, não detecção automática. Investir em detecção facial/placa só quando volume justificar.
+- ⚠️ Custo zero hoje, mas free tier do Supabase pode ficar apertado se chegarmos a 5k+ reports com foto. Revisar quando passar de 1k reports.
+
+### Verificação
+- `tests/test_reports_db.py` (mocked client) valida CRUD, validações, e drift de categorias/status.
+- `tests/test_social_post.py` (dry-run) valida captioning, truncation e fallbacks de credencial faltante.
+- E2E manual: subir Supabase, configurar secrets, `uv run streamlit run app/streamlit_app.py`, fazer login → click no mapa → submeter → ver marker → abrir detalhe via `?report=<id>`.
+
+### Próximos passos
+- Provisionar projeto Supabase (regional `sa-east-1`/São Paulo), aplicar migration, criar bucket `report-photos` (public read, 5 MB limit, image/* allowed).
+- Configurar provider Email (e opcional Google OAuth) em Supabase Auth.
+- Criar contas Bluesky e Mastodon do projeto. Gerar credentials.
+- Mirror dos secrets em `.env`/`.streamlit/secrets.toml` + UI do Streamlit Cloud.
+- Smoke test com 3 reports manuais em produção antes de divulgar.

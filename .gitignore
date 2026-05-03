@@ -14,6 +14,7 @@ wheels/
 
 # Environment
 .env
+.streamlit/secrets.toml
 
 # Jupyter
 .ipynb_checkpoints/
